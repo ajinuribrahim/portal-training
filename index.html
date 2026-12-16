@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" /><link href="css/app.css" rel="stylesheet" />
+    <title>Masuk – Portal Training PT MHA</title>
+  </head>
+  <body>
+    <div class="auth">
+      <section class="auth__art">
+        <div class="brand">
+          <div class="brand__logo"><i class="fas fa-building"></i></div>
+          <h1 class="brand__name">PT Mandiri Herindo<br />Adiperkasa</h1>
+        </div>
+        <div>
+          <h2>Portal <span>Training</span></h2>
+          <p>Input pengajuan dan monitoring training karyawan dalam satu tempat.</p>
+        </div>
+        <span></span>
+      </section>
+      <main class="auth__form">
+        <form class="card auth__card" id="login-form" novalidate>
+          <h1>Masuk</h1>
+          <p class="sub">Gunakan email dan password yang diberikan Admin.</p>
+          <div class="alert" id="alert" role="alert" hidden></div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input class="input" id="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+              <input class="input" id="password" type="password" autocomplete="current-password" required />
+              <button class="icon-btn" type="button" id="toggle" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button>
+            </div>
+          </div>
+          <button class="btn btn--primary btn--block" id="submit" type="submit">Masuk</button>
+        </form>
+      </main>
+    </div>
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/ui.js"></script>
+    <script>
+      (function () {
+        if (Api.session()) {
+          location.replace('portal.html');
+          return;
+        }
+        const $ = (id) => document.getElementById(id);
+        $('toggle').addEventListener('click', () => {
+          const show = $('password').type === 'password';
+          $('password').type = show ? 'text' : 'password';
+          $('toggle').innerHTML = '<i class="fas ' + (show ? 'fa-eye-slash' : 'fa-eye') + '"></i>';
+        });
+        $('login-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = $('email').value.trim();
+          const password = $('password').value;
+          if (!email || !password) {
+            $('alert').textContent = 'Email dan password wajib diisi.';
+            $('alert').hidden = false;
+            return;
+          }
+          UI.run($('submit'), $('alert'), async () => {
+            const d = await Api.call('auth', { action: 'login', email, password });
+            Api.setSession({ token: d.token, exp: d.exp, user: d.user });
+            location.href = 'portal.html';
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
