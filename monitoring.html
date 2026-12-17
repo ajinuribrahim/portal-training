@@ -1,17 +1,359 @@
 <!DOCTYPE html>
 <html lang="id">
   <head>
-    <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" /><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" /><link href="app.css" rel="stylesheet" />
-    <title>Monitoring – Portal Training PT MHA</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Training Monitoring – PT MHA</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="monitoring.css" />
+    <style>
+      .tbl th[data-sort] { user-select: none; }
+      .tbl th[data-sort]:hover { color: var(--ink, #111827); }
+      .sort-ico { margin-left: 5px; font-size: .75em; opacity: .35; }
+      .tbl th[data-sort]:hover .sort-ico { opacity: .6; }
+      .sort-ico.fa-sort-up, .sort-ico.fa-sort-down { opacity: .9; }
+    </style>
   </head>
   <body>
-    <header class="topbar">
-      <div class="brand"><div class="brand__logo"><i class="fas fa-building"></i></div><h1 class="brand__name">PT Mandiri Herindo<br />Adiperkasa</h1></div>
-      <a class="btn" href="portal.html"><i class="fas fa-arrow-left"></i> Portal</a>
-    </header>
-    <main class="page"><div class="card empty"><h2>Monitoring</h2><p style="margin-top:8px">Halaman ini belum dipindahkan. Menu Monitoring dipindahkan pada Tahap 2.</p></div></main>
+    <div class="app">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand__logo"><i class="fas fa-building"></i></div>
+          <h1 class="brand__name">PT Mandiri Herindo<br />Adiperkasa</h1>
+        </div>
+
+        <div>
+          <p class="side-title">Menu</p>
+          <nav class="nav">
+            <button class="nav__item is-active" data-view="pkp"><i class="fas fa-file-pen"></i> Monitoring PKP</button>
+            <button class="nav__item" data-view="proses"><i class="fas fa-house"></i> Proses Training</button>
+            <button class="nav__item" data-view="dana"><i class="fas fa-money-check-dollar"></i> Pengajuan Dana</button>
+            <button class="nav__item" data-view="ikatan"><i class="fas fa-file-signature"></i> Ikatan Dinas</button>
+            <button class="nav__item" data-view="sertif"><i class="fas fa-certificate"></i> Sertifikat</button>
+          </nav>
+        </div>
+
+        <div>
+          <a class="side-back" href="portal.html"><i class="fas fa-arrow-left"></i> Kembali ke Portal</a>
+          <button class="side-back" id="btn-logout" type="button"><i class="fas fa-right-from-bracket"></i> Keluar</button>
+        </div>
+
+        <div class="sync">
+          <a
+            class="sync__link"
+            id="sync-link"
+            href="#"
+            target="_blank"
+            rel="noopener"
+            title="Buka spreadsheet di tab baru untuk memperbarui data"
+          >
+            <span class="sync__icon"><i class="fas fa-table-cells"></i></span>
+            <span class="sync__txt">
+              <b>Update spreadsheet</b>
+              <small id="sync-time">Memuat...</small>
+            </span>
+          </a>
+          <button class="sync__btn" id="btn-refresh" title="Muat ulang data" aria-label="Muat ulang data">
+            <i class="fas fa-rotate"></i>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Konten -->
+      <main class="main">
+        <!-- Header -->
+        <header class="hero">
+          <div class="topbar">
+            <div class="user-chip">
+              <span class="user-chip__avatar" id="user-initial">AD</span>
+              <span id="user-name">Admin</span>
+            </div>
+          </div>
+          <div class="hero__body">
+            <div>
+              <p class="hero__hi">Welcome Back!</p>
+              <h2 class="hero__title" id="hero-title">Monitoring <span>Pengajuan Training</span></h2>
+              <p class="hero__desc" id="hero-desc">Progress Persetujuan Form PKP training karyawan secara real-time.</p>
+            </div>
+            <div class="hero__date">
+              <b><i class="far fa-calendar-days"></i><span id="today">–</span></b>
+              <p>HR People Development.</p>
+            </div>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="alert" id="error-box" hidden></div>
+
+          <!-- Proses Training -->
+          <section class="view" id="view-proses" hidden>
+            <div class="dash">
+              <div class="stats" id="proses-stats"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel__head">
+                <div class="panel__title">
+                  <div class="panel__icon"><i class="fas fa-list-check"></i></div>
+                  <div>
+                    <h3>Daftar Training</h3>
+                    <p>Kelola dan pantau seluruh proses training dalam satu tampilan.</p>
+                  </div>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="input" id="proses-search" placeholder="Cari judul, batch, no ATMP, nama..." />
+                  </label>
+                  <select class="select" id="proses-year" title="Filter tahun mulai training">
+                    <option value="">Semua Tahun</option>
+                  </select>
+                  <select class="select" id="proses-month" title="Filter bulan mulai training">
+                    <option value="">Semua Bulan</option>
+                  </select>
+                  <select class="select" id="proses-kategori" title="Filter jenis pelatihan">
+                    <option value="">Semua Jenis Pelatihan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th data-sort="batch">Batch <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="judul">Judul Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="kategori">Kategori <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="tglMulai">Tgl Mulai <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="lokasi">Lokasi <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="pic">Provider / PIC <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center" data-sort="status">Status <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center" data-sort="peserta">Peserta <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="proses-body"></tbody>
+                </table>
+              </div>
+              <div class="foot">
+                <span id="proses-info"></span>
+                <div class="pager" id="proses-pager"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Monitoring PKP -->
+          <section class="view" id="view-pkp">
+            <div class="dash">
+              <div class="stats" id="pkp-stats"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel__head">
+                <div class="panel__title">
+                  <div class="panel__icon"><i class="fas fa-file-pen"></i></div>
+                  <div>
+                    <h3>Daftar Pengajuan (PKP)</h3>
+                    <p>Seluruh tiket permintaan training karyawan.</p>
+                  </div>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="input" id="pkp-search" placeholder="Cari NIK, nama, training..." />
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th data-sort="noAtmp">No ATMP <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="nama">Karyawan <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="training">Nama Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="site">Site &amp; Dept <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="tglPermintaan">Tgl Permintaan <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="tglApprove">Tgl Approve <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center" data-sort="status">Status <i class="fas fa-sort sort-ico"></i></th>
+                    </tr>
+                  </thead>
+                  <tbody id="pkp-body"></tbody>
+                </table>
+              </div>
+              <div class="foot">
+                <span id="pkp-info"></span>
+                <div class="pager" id="pkp-pager"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Pengajuan Dana -->
+          <section class="view" id="view-dana" hidden>
+            <div class="dash">
+              <div class="stats" id="dana-stats"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel__head">
+                <div class="panel__title">
+                  <div class="panel__icon"><i class="fas fa-money-check-dollar"></i></div>
+                  <div>
+                    <h3>Daftar Pengajuan Dana</h3>
+                    <p>Invoice training dari diproses HR sampai terbayar.</p>
+                  </div>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="input" id="dana-search" placeholder="Cari no invoice, training, vendor..." />
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th data-sort="no">No Invoice <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="training">Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="total">Total <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="diterima">Diterima <i class="fas fa-sort sort-ico"></i></th>
+                      <th>Diproses Finance</th>
+                      <th>Terbayar</th>
+                      <th data-sort="tempo">Jatuh Tempo <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center" data-sort="status">Status <i class="fas fa-sort sort-ico"></i></th>
+                    </tr>
+                  </thead>
+                  <tbody id="dana-body"></tbody>
+                </table>
+              </div>
+              <div class="foot">
+                <span id="dana-info"></span>
+                <div class="pager" id="dana-pager"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Ikatan Dinas -->
+          <section class="view" id="view-ikatan" hidden>
+            <div class="dash">
+              <div class="stats" id="ikatan-stats"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel__head">
+                <div class="panel__title">
+                  <div class="panel__icon"><i class="fas fa-file-signature"></i></div>
+                  <div>
+                    <h3>Daftar Ikatan Dinas</h3>
+                    <p>Dokumen Ikatan Dinas dari dibuat sampai kembali ke HO.</p>
+                  </div>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="input" id="ikatan-search" placeholder="Cari NIK, nama, training..." />
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th data-sort="atmp">No ATMP <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="nama">Karyawan <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="training">Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="site">Site &amp; Dept <i class="fas fa-sort sort-ico"></i></th>
+                      <th>Periode Ikatan Dinas</th>
+                      <th data-sort="kirim">Dikirim ke Site <i class="fas fa-sort sort-ico"></i></th>
+                      <th>Diterima HO</th>
+                      <th class="center" data-sort="status">Status <i class="fas fa-sort sort-ico"></i></th>
+                    </tr>
+                  </thead>
+                  <tbody id="ikatan-body"></tbody>
+                </table>
+              </div>
+              <div class="foot">
+                <span id="ikatan-info"></span>
+                <div class="pager" id="ikatan-pager"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Sertifikat -->
+          <section class="view" id="view-sertif" hidden>
+            <div class="dash">
+              <div class="stats" id="sertif-stats"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel__head">
+                <div class="panel__title">
+                  <div class="panel__icon"><i class="fas fa-certificate"></i></div>
+                  <div>
+                    <h3>Daftar Sertifikat</h3>
+                    <p>Penerimaan sertifikat seluruh peserta training di HO.</p>
+                  </div>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <i class="fas fa-magnifying-glass"></i>
+                    <input class="input" id="sertif-search" placeholder="Cari NIK, nama, training..." />
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>No</th>
+                      <th data-sort="atmp">No ATMP <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="nama">Karyawan <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="training">Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="site">Site &amp; Dept <i class="fas fa-sort sort-ico"></i></th>
+                      <th data-sort="tglTraining">Tgl Training <i class="fas fa-sort sort-ico"></i></th>
+                      <th class="center">Soft File</th>
+                      <th class="center">Hard File</th>
+                      <th class="center" data-sort="status">Status <i class="fas fa-sort sort-ico"></i></th>
+                    </tr>
+                  </thead>
+                  <tbody id="sertif-body"></tbody>
+                </table>
+              </div>
+              <div class="foot">
+                <span id="sertif-info"></span>
+                <div class="pager" id="sertif-pager"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <div class="tip" id="tip" role="tooltip" hidden></div>
+
+    <div class="loader" id="loader">
+      <div>
+        <i class="fas fa-circle-notch fa-spin"></i>
+        <h3>Mensinkronisasi Database...</h3>
+        <p>Memproses data dari Google Spreadsheet</p>
+      </div>
+    </div>
+
     <script src="config.js"></script>
     <script src="api.js"></script>
-    <script>Api.requireLogin('mon.*');</script>
+    <script src="monitoring.js"></script>
   </body>
 </html>
